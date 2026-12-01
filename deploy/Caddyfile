@@ -5,21 +5,26 @@
     Referrer-Policy strict-origin-when-cross-origin
     Permissions-Policy "camera=(), microphone=(), geolocation=()"
   }
-  # Keep legacy contact links as a single permanent redirect to the landing form.
-  @legacyContact path /contacto /contacto/
-  handle @legacyContact {
-    route {
-      @contactWithQuery expression `{http.request.uri.query} != ""`
-      redir @contactWithQuery "/?{http.request.uri.query}#contacto" 301
-      redir * "/#contacto" 301
+  route {
+    # A server-managed override can take over the domain across deployments.
+    import /config/neurocanino-public/*.caddy
+
+    # Keep legacy contact links as a single permanent redirect to the landing form.
+    @legacyContact path /contacto /contacto/
+    handle @legacyContact {
+      route {
+        @contactWithQuery expression `{http.request.uri.query} != ""`
+        redir @contactWithQuery "/?{http.request.uri.query}#contacto" 301
+        redir * "/#contacto" 301
+      }
     }
-  }
-  @api path /api/* /media/*
-  handle @api {
-    reverse_proxy backend:3000
-  }
-  handle {
-    reverse_proxy frontend:4321
+    @api path /api/* /media/*
+    handle @api {
+      reverse_proxy backend:3000
+    }
+    handle {
+      reverse_proxy frontend:4321
+    }
   }
 }
 

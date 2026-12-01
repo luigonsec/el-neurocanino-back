@@ -36,6 +36,10 @@ La migración de la reestructuración admite bases existentes. Reutiliza las tab
 
 ## Cambios de infraestructura
 
+El proxy comparte la red Docker `neurocanino_public_site` con los servicios que se publican de forma temporal en el dominio. Al preparar el VPS, crea la red con `docker network create neurocanino_public_site`.
+
+Los archivos `*.caddy` de `/config/neurocanino-public/` tienen prioridad en las solicitudes públicas. Se guardan en el volumen persistente de Caddy. Al finalizar una publicación temporal, archiva la configuración fuera de esa carpeta y recarga Caddy para volver a servir la aplicación.
+
 Las modificaciones de Compose y Caddy se aplican con un push del backend. Si se modifican los scripts instalados, actualizarlos como administrador usando `install -m 755 deploy/deploy.sh /usr/local/sbin/neurocanino-deploy`, y análogamente `backup.sh`, `receive.sh` y `ssh-command.sh`. Se mantienen fuera del alcance directo del usuario SSH de Actions.
 
 Secretos y archivos `.env` nunca deben añadirse al repositorio. Para rotar una clave, generar un par nuevo, actualizar su línea de `authorized_keys` y el secreto del repositorio correspondiente. Para cambiar la IP, actualizar la clave de host y destino SSH de ambos workflows.
