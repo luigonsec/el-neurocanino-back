@@ -22,3 +22,20 @@
     reverse_proxy frontend:4321
   }
 }
+
+{$REDIRECT_ADDRESS:http://127.0.0.1:81} {
+  redir {$PUBLIC_ORIGIN:http://127.0.0.1}{uri} permanent
+}
+
+# Keep deploy health checks on loopback while Caddy obtains the public certificates.
+http://127.0.0.1 {
+  handle /health/ {
+    reverse_proxy frontend:4321
+  }
+  handle /api/v1/health {
+    reverse_proxy backend:3000
+  }
+  handle {
+    respond 404
+  }
+}
